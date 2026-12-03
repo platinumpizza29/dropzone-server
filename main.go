@@ -11,8 +11,6 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/joho/godotenv"
-
 	"github.com/platinumpizza29/dropzone-server/internal/config"
 	"github.com/platinumpizza29/dropzone-server/internal/db"
 	"github.com/platinumpizza29/dropzone-server/internal/handlers"
@@ -21,12 +19,6 @@ import (
 )
 
 func main() {
-	// .env is optional: in production, real environment variables are used.
-	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
-		slog.Error("failed to load .env", "err", err)
-		os.Exit(1)
-	}
-
 	cfg, err := config.Load()
 	if err != nil {
 		slog.Error("config", "err", err)

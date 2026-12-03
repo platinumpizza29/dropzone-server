@@ -14,7 +14,6 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
-	"github.com/joho/godotenv"
 
 	"github.com/platinumpizza29/dropzone-server/internal/config"
 	"github.com/platinumpizza29/dropzone-server/internal/db"
@@ -41,7 +40,6 @@ func TestValidSignature(t *testing.T) {
 
 // TestPipelineWebhookAndAnalytics runs against the real database from .env.
 func TestPipelineWebhookAndAnalytics(t *testing.T) {
-	_ = godotenv.Load("../../.env")
 	cfg, err := config.Load()
 	if err != nil {
 		t.Skip("no usable config/.env:", err)

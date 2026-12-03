@@ -9,8 +9,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/joho/godotenv"
-
 	"github.com/platinumpizza29/dropzone-server/internal/config"
 	"github.com/platinumpizza29/dropzone-server/internal/db"
 	"github.com/platinumpizza29/dropzone-server/internal/services"
@@ -61,7 +59,6 @@ func (f *fakeGitHub) server() *httptest.Server {
 
 // TestGitHubLogin runs the full flow against the real database from .env.
 func TestGitHubLogin(t *testing.T) {
-	_ = godotenv.Load("../../.env")
 	cfg, err := config.Load()
 	if err != nil {
 		t.Skip("no usable config/.env:", err)
