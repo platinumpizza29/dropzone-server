@@ -162,7 +162,7 @@ func (h *ProjectHandler) SyncPipeline(w http.ResponseWriter, r *http.Request) {
 
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 	defer cancel()
-	rel, status, err := fetchGitHubRelease(ctx, endpoint)
+	rel, status, err := fetchGitHubRelease(ctx, endpoint, h.cfg.GitHub.APIToken)
 	switch {
 	case status == http.StatusNotFound:
 		msg := "No published release found on GitHub for " + repo
@@ -188,10 +188,13 @@ func (h *ProjectHandler) SyncPipeline(w http.ResponseWriter, r *http.Request) {
 	utils.WriteJSON(w, http.StatusAccepted, map[string]any{"event_id": eventID, "tag": rel.TagName})
 }
 
-func fetchGitHubRelease(ctx context.Context, endpoint string) (ghRelease, int, error) {
+func fetchGitHubRelease(ctx context.Context, endpoint, token string) (ghRelease, int, error) {
 	var rel ghRelease
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, githubAPIBase+endpoint, nil)
 	req.Header.Set("Accept", "application/vnd.github+json")
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
 	resp, err := githubClient.Do(req)
 	if err != nil {
 		return rel, 0, err
