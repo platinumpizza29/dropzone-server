@@ -218,3 +218,24 @@ func TestPipelineWebhookAndAnalytics(t *testing.T) {
 		}
 	}
 }
+
+func TestFetchGitHubReleaseSendsTokenOnlyWhenSet(t *testing.T) {
+	var got string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Header.Get("Authorization")
+		w.Write([]byte(`{"tag_name":"v1"}`))
+	}))
+	defer srv.Close()
+	old := githubAPIBase
+	githubAPIBase = srv.URL
+	defer func() { githubAPIBase = old }()
+
+	for token, want := range map[string]string{"": "", "abc": "Bearer abc"} {
+		if _, _, err := fetchGitHubRelease(context.Background(), "/repos/o/r/releases/latest", token); err != nil {
+			t.Fatal(err)
+		}
+		if got != want {
+			t.Errorf("token %q: Authorization = %q, want %q", token, got, want)
+		}
+	}
+}

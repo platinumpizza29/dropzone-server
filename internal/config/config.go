@@ -47,6 +47,9 @@ type GitHubConfig struct {
 	ClientID     string
 	ClientSecret string
 	CallbackURL  string
+	// APIToken (GITHUB_TOKEN) authenticates release imports: 5,000 GitHub API
+	// requests/hour instead of 60 per (often shared) outbound IP. Optional.
+	APIToken string
 }
 
 func (g GitHubConfig) Enabled() bool { return g.ClientID != "" && g.ClientSecret != "" }
@@ -110,6 +113,7 @@ func Load() (*Config, error) {
 			ClientID:     p.str("GITHUB_CLIENT_ID", ""),
 			ClientSecret: p.str("GITHUB_CLIENT_SECRET", ""),
 			CallbackURL:  p.str("GITHUB_CALLBACK_URL", ""),
+			APIToken:     p.str("GITHUB_TOKEN", ""),
 		},
 
 		R2: R2Config{
